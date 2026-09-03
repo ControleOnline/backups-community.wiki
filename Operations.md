@@ -1,14 +1,15 @@
 # Operacao e cron
 
-Execute o check explicitamente com o arquivo JSON local:
+## Cron central
 
-```bash
-python backup.py config/replication.json
+O servidor possui uma unica entrada ativa. Ela roda a cada minuto e o programa
+decide quais JSONs estao no horario de executar:
+
+```cron
+* * * * * cd /backups && /usr/bin/python3 backup.py >> /backups/logs/central-cron.log 2>&1
 ```
 
-Defina o horario em cada JSON e mantenha uma unica entrada central no cron. O
-processo descobre os arquivos de configuracao e executa cada um somente no
-horario configurado:
+Nao crie uma linha de cron por ambiente. O horario pertence ao JSON:
 
 ```json
 "schedule": {
@@ -17,20 +18,51 @@ horario configurado:
 }
 ```
 
-Exemplo de cron:
+Exemplo dos horarios do servidor:
 
-```cron
-* * * * * cd /opt/backups-community && /usr/bin/python3 backup.py >> /var/log/backups-cron.log 2>&1
-```
+| Arquivo | Horario | Funcao |
+| --- | --- | --- |
+| `config/staging.json` | `04:00 UTC` | backup e restauracao do staging |
+| `config/dev.json` | `05:00 UTC` | backup e restauracao do dev |
+| `config/replication.json` | `00:05 America/Sao_Paulo` | health check da replica |
 
-O arquivo `config/replication.json` e local, ignorado pelo Git, e deve conter
-os parametros e credenciais operacionais.
+O cron central descobre todos os arquivos `config/*.json`. Configuracoes sem
+`schedule` continuam executaveis quando chamadas diretamente, mas as rotinas
+do servidor devem sempre declarar seu horario.
 
-## Diagnostico
+## Execucao manual
+
+Para executar uma configuracao especifica, informe o caminho do JSON:
 
 ```bash
-mysql -e 'SHOW REPLICA STATUS\\G'
+cd /backups
+/usr/bin/python3 backup.py config/replication.json
 ```
 
-Confirme `Replica_IO_Running: Yes`, `Replica_SQL_Running: Yes`,
-`Seconds_Behind_Source` dentro do limite e campos de erro vazios.
+Para executar todas as configuracoes sem esperar o cron:
+
+```bash
+cd /backups
+/usr/bin/python3 backup.py
+```
+
+## Logs e manutencao
+
+Cada JSON define seu proprio arquivo de log. Backups bem-sucedidos executam a
+retencao e a rotacao configuradas no mesmo ciclo. O log do cron registra erros
+de carregamento ou execucao.
+
+## Checklist de operacao
+
+1. Confirme que o checkout do servidor esta no branch `master`.
+2. Confirme que `config/*.json` existe, esta valido e tem permissao `0600`.
+3. Confirme que o JSON aponta para os hosts e bancos corretos.
+4. Verifique os logs depois do horario configurado.
+5. Para replicacao, confirme o estado no MySQL:
+
+```sql
+SHOW REPLICA STATUS\G
+```
+
+Nunca habilite `reseed` sem backup recuperavel e revisao dos parametros. Essa
+acao recria a base da replica.

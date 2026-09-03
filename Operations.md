@@ -6,8 +6,9 @@ Execute o check explicitamente com o arquivo JSON local:
 python backup.py config/replication.json
 ```
 
-Defina o horario no JSON e mantenha uma unica entrada no cron. O processo
-confere o horario configurado antes de iniciar a verificacao:
+Defina o horario em cada JSON e mantenha uma unica entrada central no cron. O
+processo descobre os arquivos de configuracao e executa cada um somente no
+horario configurado:
 
 ```json
 "schedule": {
@@ -19,7 +20,7 @@ confere o horario configurado antes de iniciar a verificacao:
 Exemplo de cron:
 
 ```cron
-* * * * * cd /opt/backups-community && /usr/bin/python3 backup.py config/replication.json >> /var/log/replication.log 2>&1
+* * * * * cd /opt/backups-community && /usr/bin/python3 backup.py >> /var/log/backups-cron.log 2>&1
 ```
 
 O arquivo `config/replication.json` e local, ignorado pelo Git, e deve conter

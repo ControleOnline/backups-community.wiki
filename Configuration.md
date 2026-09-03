@@ -5,12 +5,12 @@ diretorio do arquivo de configuracao.
 
 ## Backup
 
-Use `examples/mysql.json` como base. O campo `password_env` e preferivel a
-`password`, porque a senha fica fora do arquivo versionado.
+Use `examples/mysql.json` como base. Todos os parametros operacionais, incluindo
+as credenciais, ficam no arquivo JSON local da configuracao.
 
 ```bash
-export BACKUP_SOURCE_PASSWORD='...'
-export BACKUP_DESTINATION_PASSWORD='...'
+cp examples/mysql.json config/production.json
+chmod 600 config/production.json
 python backup.py config/production.json
 ```
 
@@ -20,7 +20,7 @@ candidata antes de promover os dados.
 
 ## Seguranca
 
-- Nunca versionar `.env`, `config/*.json`, dumps ou logs.
-- Usar arquivos de ambiente com permissao `0600` em servidores.
+- Nunca versionar `config/*.json`, dumps ou logs.
+- Usar os arquivos JSON locais com permissao `0600` em servidores.
 - O provider usa arquivos temporarios de opcoes MySQL para nao expor senhas na
   lista de processos.

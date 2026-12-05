@@ -4,6 +4,10 @@ O `backups-community` é um CLI de operação para backups MySQL, restauração 
 um ou vários destinos, validação segura, retenção e monitoramento de
 replicação.
 
+## 💬 Comunidade de developers
+
+Entre no grupo **Controle Online - Developers** no WhatsApp (comunidade Controle Online) para tirar dúvidas, trocar ideias e contribuir: **[entrar no grupo](https://chat.whatsapp.com/EjMN2VQ8jnf2J02FYtzitq)**
+
 ## Modelo mental
 
 - Um arquivo JSON representa uma rotina.
